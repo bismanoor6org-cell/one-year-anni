@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><title>Happy One Year of Us, Safuuuuuu! ❤️🥹</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-</style></head><body><canvas id="sky" aria-label="White dots form a heart, our portrait and anniversary messages"></canvas><script>const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+</style></head><body><audio id="song" src="song.mp3" autoplay loop playsinline preload="auto"></audio><canvas id="sky" aria-label="White dots form a heart, our portrait and anniversary messages"></canvas><script>const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let shapeCache=new Map(),holdCache=new Map(),lastTime=null,playTime=0;
 let w=innerWidth,h=innerHeight,points=[],stars=[],born=null,messages=[];
@@ -47,10 +47,13 @@ function paintDots(context,from,to,mix,swirl){
  }
  context.fillStyle='#fff';for(let i=0;i<groups.length;i++){context.globalAlpha=(i+.5)/20;context.fill(groups[i]);}context.globalAlpha=1;
 }
-const song=new Audio('song.mp3');song.loop=true;song.volume=.25;let songOn=false;
-function startSong(){song.volume=.25;const pending=song.play();if(pending)pending.then(()=>{songOn=true;}).catch(()=>{});}
+const song=document.getElementById('song');song.loop=true;song.volume=.25;song.currentTime=0;let songOn=false;
+function startSong(){song.volume=.25;if(!songOn)song.currentTime=0;const pending=song.play();if(pending)pending.then(()=>{songOn=true;}).catch(()=>{});}
 startSong();
+song.addEventListener('canplay',()=>{if(song.paused)startSong();});
+let songTries=0;const songKick=setInterval(()=>{if(!song.paused||songTries++>20){clearInterval(songKick);return;}startSong();},400);
 addEventListener('pointerdown',()=>{if(song.paused)startSong();},{passive:true});
+addEventListener('keydown',()=>{if(song.paused)startSong();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!song.paused){song.pause();songOn=true;}}else if(songOn)startSong();});
 
 </script></body></html>
