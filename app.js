@@ -10,19 +10,15 @@ function target(type,p,i,t){const ph=Math.min(h*.92,w*.92*990/650),pw=ph*650/990
 const list=messages[type-1],q=list[(i*7919)%list.length],mw=Math.min(w*.92,900),mh=mw*650/900;return{x:(w-mw)/2+q.u*mw,y:(h-mh)/2+q.v*mh,alpha:.85,r:Math.max(.32,mw/900*.75)};}
 function render(now){requestAnimationFrame(render);if(document.hidden){lastTime=null;return;}if(lastTime!==null)playTime+=Math.min(now-lastTime,100);lastTime=now;ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);const t=reduced?0:playTime/1000;
 for(const s of stars){ctx.globalAlpha=.12+.25*(.5+.5*Math.sin(t+s.p));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x*w+Math.sin(t*.5+s.p)*8,s.y*h+Math.cos(t*.4+s.p)*6,s.r,0,Math.PI*2);ctx.fill();}
-if(born===null)return;const age=(playTime-born)/1000,cycle=age%53.5;let from,to,mix=0;
-// Gather into a heart, infinity, portrait, then the two messages.
-if(cycle<4){from=age<53.5?-1:2;to=3;mix=smooth(cycle/4)}
-else if(cycle<7){from=to=3}
-else if(cycle<8.5){from=3;to=4;mix=smooth((cycle-7)/1.5)}
-else if(cycle<14.5){from=to=4}
-else if(cycle<18.5){from=4;to=0;mix=smooth((cycle-14.5)/4)}
-else if(cycle<30.5){from=to=0}
-else if(cycle<34.5){from=0;to=1;mix=smooth((cycle-30.5)/4)}
-else if(cycle<41.5){from=to=1}
-else if(cycle<45.5){from=1;to=2;mix=smooth((cycle-41.5)/4)}
+if(born===null)return;const age=(playTime-born)/1000,cycle=age%39;let from,to,mix=0;
+// Gather into the portrait, then the two messages.
+if(cycle<4){from=age<39?-1:2;to=0;mix=smooth(cycle/4)}
+else if(cycle<16){from=to=0}
+else if(cycle<20){from=0;to=1;mix=smooth((cycle-16)/4)}
+else if(cycle<27){from=to=1}
+else if(cycle<31){from=1;to=2;mix=smooth((cycle-27)/4)}
 else{from=to=2}
-if(reduced){from=to=[3,4,0,1,2][Math.floor(age/12)%5];mix=0;}const moving=from!==to,swirl=reduced?0:Math.sin(mix*Math.PI);
+if(reduced){from=to=[0,1,2][Math.floor(age/12)%3];mix=0;}const moving=from!==to,swirl=reduced?0:Math.sin(mix*Math.PI);
 
 if(!moving){
  let layer=holdCache.get(from);
@@ -48,4 +44,9 @@ function paintDots(context,from,to,mix,swirl){
  }
  context.fillStyle='#fff';for(let i=0;i<groups.length;i++){context.globalAlpha=(i+.5)/20;context.fill(groups[i]);}context.globalAlpha=1;
 }
+const song=new Audio('song.mp3');song.loop=true;song.volume=.25;let songOn=false;
+function startSong(){song.volume=.25;const pending=song.play();if(pending)pending.then(()=>{songOn=true;}).catch(()=>{});}
+startSong();
+addEventListener('pointerdown',()=>{if(song.paused)startSong();},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!song.paused){song.pause();songOn=true;}}else if(songOn)startSong();});
 
