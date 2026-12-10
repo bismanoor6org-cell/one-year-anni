@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><title>Happy One Year of Us, Safuuuuuu! ❤️🥹</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-</style></head><body><audio id="song" src="song.mp3" autoplay loop playsinline preload="auto"></audio><canvas id="sky" aria-label="White dots form a heart, our portrait and anniversary messages"></canvas><script>const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+</style></head><body><audio id="song" src="song.mp3" autoplay loop playsinline preload="auto"></audio><script>var anniversarySong=document.getElementById('song');anniversarySong.volume=.6;anniversarySong.play().catch(function(){});</script><canvas id="sky" aria-label="White dots form a heart, our portrait and anniversary messages"></canvas><script>const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let shapeCache=new Map(),holdCache=new Map(),lastTime=null,playTime=0;
 let w=innerWidth,h=innerHeight,points=[],stars=[],born=null,messages=[];
@@ -11,15 +11,15 @@ function target(type,p,i,t){const ph=Math.min(h*.92,w*.92*1062/850),pw=ph*850/10
 const list=messages[type-1],q=list[(i*7919)%list.length],mw=Math.min(w*.92,900),mh=mw*650/900;return{x:(w-mw)/2+q.u*mw,y:(h-mh)/2+q.v*mh,alpha:.85,r:Math.max(.32,mw/900*.75)};}
 function render(now){requestAnimationFrame(render);if(document.hidden){lastTime=null;return;}if(lastTime!==null)playTime+=Math.min(now-lastTime,100);lastTime=now;ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);const t=reduced?0:playTime/1000;
 for(const s of stars){ctx.globalAlpha=.12+.25*(.5+.5*Math.sin(t+s.p));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x*w+Math.sin(t*.5+s.p)*8,s.y*h+Math.cos(t*.4+s.p)*6,s.r,0,Math.PI*2);ctx.fill();}
-if(born===null)return;const age=(playTime-born)/1000,cycle=age%46;let from,to,mix=0;
+if(born===null)return;const age=(playTime-born)/1000,cycle=age%24;let from,to,mix=0;
 // Gather into a heart, the portrait, then the two messages. No infinity.
-if(cycle<4){from=age<46?-1:2;to=3;mix=smooth(cycle/4)}
-else if(cycle<7){from=to=3}
-else if(cycle<11){from=3;to=0;mix=smooth((cycle-7)/4)}
-else if(cycle<23){from=to=0}
-else if(cycle<27){from=0;to=1;mix=smooth((cycle-23)/4)}
-else if(cycle<34){from=to=1}
-else if(cycle<38){from=1;to=2;mix=smooth((cycle-34)/4)}
+if(cycle<2){from=age<24?-1:2;to=3;mix=smooth(cycle/2)}
+else if(cycle<4){from=to=3}
+else if(cycle<6){from=3;to=0;mix=smooth((cycle-4)/2)}
+else if(cycle<12){from=to=0}
+else if(cycle<14){from=0;to=1;mix=smooth((cycle-12)/2)}
+else if(cycle<18){from=to=1}
+else if(cycle<20){from=1;to=2;mix=smooth((cycle-18)/2)}
 else{from=to=2}
 if(reduced){from=to=[3,0,1,2][Math.floor(age/12)%4];mix=0;}const moving=from!==to,swirl=reduced?0:Math.sin(mix*Math.PI);
 
@@ -47,14 +47,14 @@ function paintDots(context,from,to,mix,swirl){
  }
  context.fillStyle='#fff';for(let i=0;i<groups.length;i++){context.globalAlpha=(i+.5)/20;context.fill(groups[i]);}context.globalAlpha=1;
 }
-const song=document.getElementById('song');song.loop=true;song.volume=.25;song.currentTime=0;let songOn=false;
-function startSong(){song.volume=.25;if(!songOn)song.currentTime=0;const pending=song.play();if(pending)pending.then(()=>{songOn=true;}).catch(()=>{});}
+const song=anniversarySong;song.loop=true;song.volume=.6;let songOn=false;
+function startSong(){song.volume=.6;const pending=song.play();if(pending)pending.then(()=>{songOn=true;}).catch(()=>{});}
 startSong();
 song.addEventListener('canplay',()=>{if(song.paused)startSong();});
-let songTries=0;const songKick=setInterval(()=>{if(!song.paused||songTries++>20){clearInterval(songKick);return;}startSong();},400);
-addEventListener('pointerdown',()=>{if(song.paused)startSong();},{passive:true});
+addEventListener('pointerdown',()=>{song.play().then(()=>{songOn=true;}).catch(()=>{});},{passive:true});
+addEventListener('touchstart',()=>{song.play().then(()=>{songOn=true;}).catch(()=>{});},{passive:true});
 addEventListener('keydown',()=>{if(song.paused)startSong();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!song.paused){song.pause();songOn=true;}}else if(songOn)startSong();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!song.paused){song.pause();songOn=true;}}else startSong();});
 
 </script></body></html>
 
