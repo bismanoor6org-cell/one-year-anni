@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><title>Happy One Year of Us, Safuuuuuu! ❤️🥹</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#songBtn{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;width:46px;height:46px;border:1px solid #fff;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:18px/1 Arial,sans-serif;cursor:pointer}
-</style></head><body><audio id="song" src="song.mp3" autoplay loop playsinline preload="auto"></audio><script>var anniversarySong=document.getElementById('song');anniversarySong.volume=.6;anniversarySong.play().catch(function(){});</script><canvas id="sky" aria-label="White dots form a heart, our portrait and anniversary messages"></canvas><button id="songBtn" type="button" aria-label="Play song">▶</button><script>const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+</style></head><body><audio id="song" src="song.mp3" autoplay loop playsinline webkit-playsinline preload="auto"></audio><script>var anniversarySong=document.getElementById('song');window.__songHold=false;anniversarySong.loop=true;anniversarySong.autoplay=true;anniversarySong.volume=.6;function kickSong(){if(window.__songHold||!anniversarySong.paused)return;anniversarySong.play().catch(function(){});}kickSong();anniversarySong.addEventListener('loadeddata',kickSong);anniversarySong.addEventListener('canplay',kickSong);anniversarySong.addEventListener('canplaythrough',kickSong);var songN=0,songT=setInterval(function(){if(!anniversarySong.paused||window.__songHold||++songN>45){clearInterval(songT);return;}kickSong();},400);</script><canvas id="sky" aria-label="White dots form a heart, our portrait and anniversary messages"></canvas><button id="songBtn" type="button" aria-label="Play song">▶</button><script>const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let shapeCache=new Map(),holdCache=new Map(),lastTime=null,playTime=0;
 let w=innerWidth,h=innerHeight,points=[],stars=[],born=null,messages=[];
@@ -49,7 +49,7 @@ function paintDots(context,from,to,mix,swirl){
 }
 const song=anniversarySong,songBtn=document.getElementById('songBtn');song.loop=true;song.autoplay=true;song.muted=false;song.volume=.6;let songOn=false,songHold=false;
 function paintSongBtn(){const paused=song.paused;songBtn.textContent=paused?'▶':'❚❚';songBtn.setAttribute('aria-label',paused?'Play song':'Pause song');}
-function startSong(){if(songHold)return;if(!song.paused){songOn=true;paintSongBtn();return;}song.muted=false;song.volume=.6;const pending=song.play();if(pending)pending.then(()=>{songOn=true;paintSongBtn();}).catch(()=>{songOn=false;paintSongBtn();});}
+function startSong(){songHold=window.__songHold;if(songHold)return;if(!song.paused){songOn=true;paintSongBtn();return;}song.muted=false;song.volume=.6;const pending=song.play();if(pending)pending.then(()=>{songOn=true;paintSongBtn();}).catch(()=>{songOn=false;paintSongBtn();});}
 startSong();
 song.addEventListener('playing',()=>{songOn=true;paintSongBtn();});
 song.addEventListener('pause',paintSongBtn);
@@ -59,7 +59,7 @@ song.addEventListener('canplaythrough',startSong);
 addEventListener('pageshow',startSong);
 addEventListener('focus',startSong);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)startSong();});
-songBtn.addEventListener('click',()=>{if(song.paused){songHold=false;startSong();}else{songHold=true;song.pause();songOn=false;paintSongBtn();}});
+songBtn.addEventListener('click',()=>{if(song.paused){songHold=false;window.__songHold=false;startSong();}else{songHold=true;window.__songHold=true;song.pause();songOn=false;paintSongBtn();}});
 let songTries=0;const songKick=setInterval(()=>{if(!song.paused||songHold){clearInterval(songKick);return;}if(++songTries>30){clearInterval(songKick);return;}startSong();},500);
 paintSongBtn();
 
