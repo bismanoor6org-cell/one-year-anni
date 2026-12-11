@@ -47,15 +47,17 @@ function paintDots(context,from,to,mix,swirl){
  }
  context.fillStyle='#fff';for(let i=0;i<groups.length;i++){context.globalAlpha=(i+.5)/20;context.fill(groups[i]);}context.globalAlpha=1;
 }
-const song=anniversarySong;song.loop=true;song.volume=.6;let songOn=false;
-function startSong(){if(songOn&&!song.paused)return;song.volume=.6;const pending=song.play();if(pending)pending.then(()=>{songOn=true;}).catch(()=>{songOn=false;});}
+const song=anniversarySong;song.loop=true;song.autoplay=true;song.muted=false;song.volume=.6;let songOn=false;
+function startSong(){if(!song.paused){songOn=true;return;}song.muted=false;song.volume=.6;const pending=song.play();if(pending)pending.then(()=>{songOn=true;}).catch(()=>{songOn=false;});}
 startSong();
 song.addEventListener('playing',()=>{songOn=true;});
+song.addEventListener('loadeddata',startSong);
 song.addEventListener('canplay',startSong);
-['pointerdown','touchstart','touchend','click','keydown'].forEach(type=>addEventListener(type,startSong,{capture:true,passive:true}));
+song.addEventListener('canplaythrough',startSong);
 addEventListener('pageshow',startSong);
 addEventListener('focus',startSong);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)startSong();});
+let songTries=0;const songKick=setInterval(()=>{if(!song.paused){clearInterval(songKick);return;}if(++songTries>30){clearInterval(songKick);return;}startSong();},500);
 
 </script></body></html>
 
